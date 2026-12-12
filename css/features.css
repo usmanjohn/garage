@@ -72,7 +72,23 @@
 .ana-paints span { font: 600 .85rem var(--display); letter-spacing: .1em; color: #ccc; margin-left: 6px; }
 
 /* ================= Engine simulator ================= */
-.sim { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-areas: "eng dash" "ctl ctl"; gap: 18px; }
+.sim { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-areas: "road road" "eng dash" "ctl ctl"; gap: 18px; }
+/* driver's view: stock POV clip whose playback speed follows the simulated car */
+.sim > .sim-road { grid-area: road; position: relative; padding: 0; overflow: hidden; height: clamp(180px, 36vh, 380px); background: #000 url(../assets/drive-pov.jpg) center / cover; }
+.sim-road video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; transform: scale(1.06); will-change: transform; }
+.road-fx { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, transparent calc(62% - var(--fx) * 30%), rgba(0, 0, 0, calc(.35 + var(--fx) * .45)) 100%);
+  box-shadow: inset 0 -60px 60px -30px rgba(0, 0, 0, .7); }
+.sim-road { --fx: 0; }
+.sim-road .road-fx { backdrop-filter: blur(calc(var(--fx) * 1.5px)); -webkit-mask: radial-gradient(ellipse at 50% 50%, transparent 45%, #000 85%); mask: radial-gradient(ellipse at 50% 50%, transparent 45%, #000 85%); }
+.road-hud { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; font-family: var(--display); text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
+.road-hud span { font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: #ddd; }
+.road-hud b { font-size: 1.4rem; font-style: italic; font-variant-numeric: tabular-nums; }
+.road-hud i { font-style: inherit; }
+.road-hud i#roadGear { color: var(--red2); }
+.road-credit { position: absolute; top: 8px; right: 12px; font-size: .6rem; color: rgba(255, 255, 255, .45); letter-spacing: .05em; }
+.sim-road.jolt video { animation: jolt .35s ease-out; }
+@keyframes jolt { 0% { translate: 0 0; } 25% { translate: 0 -5px; } 60% { translate: 0 3px; } 100% { translate: 0 0; } }
 .sim > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
 .sim-engine { grid-area: eng; }
 .sim-dash { grid-area: dash; position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -177,7 +193,7 @@ body.night .beam { opacity: 1; }
   .ana-card dl { display: none; }
   .ana-rail span { display: none; }
   .ana-paints { bottom: 60px; }
-  .sim { grid-template-columns: 1fr; grid-template-areas: "eng" "dash" "ctl"; }
+  .sim { grid-template-columns: 1fr; grid-template-areas: "road" "eng" "dash" "ctl"; }
   .sim-controls { grid-template-columns: 1fr; justify-items: center; }
   .ck-gear span { display: none; }
 }
@@ -296,7 +312,11 @@ body.cinema-on .cockpit { display: none; }
   .sim { gap: 8px; }
   .sim > div { padding: 8px 10px; border-radius: 12px; }
   .sim-label { font-size: .58rem; letter-spacing: .1em; }
-  .eng-svg { max-height: 23svh; margin: 0 auto; }
+  .eng-svg { max-height: 15svh; margin: 0 auto; }
+  .sim > .sim-road { height: 17svh; }
+  .road-hud { left: 10px; right: 10px; bottom: 6px; }
+  .road-hud b { font-size: 1rem; }
+  .road-hud span, .road-credit { font-size: .5rem; }
   .ecg { padding: 4px 8px; gap: 8px; }
   .ecg canvas { height: 30px; }
   .ecg-read { width: auto; white-space: nowrap; }

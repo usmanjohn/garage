@@ -21,3 +21,11 @@ The owner knows and agreed. It's a pitch/portfolio piece for the user's job hunt
 - `guide.html` + `js/guide.js` + `css/guide.css` = export handbook (Incoterms map, who-does-what, Japan law, 5 countries, docs, glossary).
 - Tariff facts checked Dec 2026 (secondary sources): US 25+ yr Japanese cars 12.5% (2.5% MFN + Sec 301 from 2026-07-24), <25 yr 15% (Sec 232);
   USTR proposal 2026-11-25 pending. UK 0% with origin statement (CEPA) else 10%. AU LCT threshold A$80,809 (2026–27). Re-check before showing clients.
+
+## Driver's view (2026-12-12)
+- Top of the RB26 sim: `assets/drive-pov.mp4` plays at `playbackRate = simulated km/h ÷ FILMED_KMH` (js/engine.js `drawRoad`).
+  0 km/h = paused; body pitch on throttle/brake, shake with speed, jolt on shift, edge blur via `--fx`.
+- Current clip = STOCK placeholder: Mixkit #44655 (Mixkit Stock Video Free License, commercial OK), ~90 km/h.
+- To swap in Garage Defend footage: steady, uncut, forward-facing, near-constant speed. Encode:
+  `ffmpeg -i in.mp4 -an -vf scale=1280:-2 -c:v libx264 -crf 27 -g 12 -keyint_min 12 -pix_fmt yuv420p -movflags +faststart assets/drive-pov.mp4`
+  (short GOP = smooth speed changes), regenerate `drive-pov.jpg` poster, set `FILMED_KMH`, remove the Mixkit credit.

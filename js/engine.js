@@ -24,6 +24,12 @@
     <p class="section-note">A live model built on the real gear ratios and torque curve. Hold the throttle, shift through the gears, and watch the engine breathe. Sound on.</p>
   </div>
   <div class="sim">
+    <div class="sim-road" id="road">
+      <video id="roadVid" muted playsinline loop preload="none" poster="assets/drive-pov.jpg" aria-hidden="true"></video>
+      <div class="road-fx"></div>
+      <div class="road-hud"><span>Driver's view</span><b><i id="roadSpd">0</i> km/h · <i id="roadGear">N</i></b></div>
+      <span class="road-credit">Stock POV footage · Mixkit</span>
+    </div>
     <div class="sim-engine">
       <div class="sim-label"><span>RB26DETT · cutaway</span><span>shown at 1/${SLOWMO} speed</span></div>
       <svg viewBox="0 0 640 300" id="engSvg" class="eng-svg">
@@ -157,6 +163,7 @@
     $("knob").setAttribute("cx", x); $("knob").setAttribute("cy", y);
     root.querySelectorAll(".gate-pos").forEach((p) => p.classList.toggle("on", p === pos));
     if (manual) tick();
+    if (S.v > 1 && target > 0) { road.classList.remove("jolt"); void road.offsetWidth; road.classList.add("jolt"); }
   }
   function msg(t) { const m = $("simMsg"); m.textContent = t; m.classList.add("show"); clearTimeout(msg.t); msg.t = setTimeout(() => m.classList.remove("show"), 2200); }
   function tick() { if (A && opt.sound.checked) { const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.frequency.value = 120; g.gain.setValueAtTime(0.2, A.ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, A.ctx.currentTime + 0.08); o.connect(g); g.connect(A.ctx.destination); o.start(); o.stop(A.ctx.currentTime + 0.1); } }
@@ -338,14 +345,39 @@
     root.classList.toggle("limiter", cut === true);
   }
 
+  /* ---------- driver's view: the video plays as fast as the simulated car drives ---------- */
+  const FILMED_KMH = 90; // the clip was shot at about 90 km/h (lane dashes pass every ~0.48 s)
+  const road = $("road"), vid = $("roadVid");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let pitch = 0;
+  function drawRoad(dt) {
+    if (!vid.src) { vid.src = "assets/drive-pov.mp4"; vid.preload = "auto"; }
+    const kmh = S.v * 3.6, rate = kmh / FILMED_KMH;
+    if (rate < 0.07 || !inView) { if (!vid.paused) vid.pause(); }
+    else {
+      const r = Math.min(4, Math.max(0.0625, rate));
+      if (Math.abs(vid.playbackRate - r) / r > 0.02) vid.playbackRate = r;
+      if (vid.paused) vid.play().catch(() => {});
+    }
+    // the car's body: squats back on throttle, dives on the brake, shakes more the faster it goes
+    const want = S.brk && S.v > 0.5 ? 7 : S.thr && S.gear ? -4 * (S.gear <= 2 ? 1 : 0.5) : 0;
+    pitch += (want - pitch) * Math.min(1, dt * 6);
+    const amp = still ? 0 : Math.min(1, kmh / 200) * 2.2 + (S.rpm >= LIMIT - 400 ? 1.2 : 0);
+    const sx = (Math.random() - 0.5) * amp, sy = (Math.random() - 0.5) * amp;
+    vid.style.transform = `translate(${sx}px, ${sy + (still ? 0 : pitch)}px) scale(${1.06 + Math.min(1, kmh / 220) * 0.08})`;
+    road.style.setProperty("--fx", Math.min(1, kmh / 220).toFixed(3));
+    $("roadSpd").textContent = Math.round(kmh);
+    $("roadGear").textContent = S.gear || "N";
+  }
+
   let last = performance.now();
   (function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const cut = step(dt);
     audioTick(cut);
-    if (!inView && !S.thr) return;
-    drawEngine(dt); drawTach(); drawECG(dt); drawDash(cut);
+    if (!inView && !S.thr) { if (!vid.paused) vid.pause(); return; }
+    drawRoad(dt); drawEngine(dt); drawTach(); drawECG(dt); drawDash(cut);
   })(last);
   setGear("N", false);
   drawTach();
