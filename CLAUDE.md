@@ -23,9 +23,12 @@ The owner knows and agreed. It's a pitch/portfolio piece for the user's job hunt
   USTR proposal 2026-11-25 pending. UK 0% with origin statement (CEPA) else 10%. AU LCT threshold A$80,809 (2026–27). Re-check before showing clients.
 
 ## Driver's view (2026-12-12)
-- Top of the RB26 sim: `assets/drive-pov.mp4` plays at `playbackRate = simulated km/h ÷ FILMED_KMH` (js/engine.js `drawRoad`).
+- Top of the RB26 sim: `assets/drive-pov.mp4` plays at `playRate(kmh) = (kmh/60)^1.15` capped 5.2x (exaggerated like racing games; 180 km/h ≈ 3.5x) in js/engine.js `drawRoad`, plus wind-streak canvas above 50 km/h.
   0 km/h = paused; body pitch on throttle/brake, shake with speed, jolt on shift, edge blur via `--fx`.
 - Current clip = STOCK placeholder: Mixkit #44655 (Mixkit Stock Video Free License, commercial OK), ~90 km/h.
 - To swap in Garage Defend footage: steady, uncut, forward-facing, near-constant speed. Encode:
   `ffmpeg -i in.mp4 -an -vf scale=1280:-2 -c:v libx264 -crf 27 -g 12 -keyint_min 12 -pix_fmt yuv420p -movflags +faststart assets/drive-pov.mp4`
-  (short GOP = smooth speed changes), regenerate `drive-pov.jpg` poster, set `FILMED_KMH`, remove the Mixkit credit.
+  (short GOP = smooth speed changes), regenerate `drive-pov.jpg` poster, retune the 60 in `playRate` to the filmed speed, remove the Mixkit credit.
+- ENGINE START (app.js `ignite` + `heroRate`): hero YouTube iframe has enablejsapi=1; postMessage setPlaybackRate 0.5x while cranking
+  (dim + shake), 2x surge at 0.7 s (zoom punch, streak kicks), back to 1x at 3.2 s; scroll to inventory at 2.0 s.
+- Car popup `insights(c)`: price vs other priced cars of same family, mileage rank, km/year, US 25-year date, 3 similar cars (`data-open`).

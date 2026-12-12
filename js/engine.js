@@ -26,6 +26,7 @@
   <div class="sim">
     <div class="sim-road" id="road">
       <video id="roadVid" muted playsinline loop preload="none" poster="assets/drive-pov.jpg" aria-hidden="true"></video>
+      <canvas class="road-streaks" id="roadStreaks"></canvas>
       <div class="road-fx"></div>
       <div class="road-hud"><span>Driver's view</span><b><i id="roadSpd">0</i> km/h · <i id="roadGear">N</i></b></div>
       <span class="road-credit">Stock POV footage · Mixkit</span>
@@ -346,28 +347,47 @@
   }
 
   /* ---------- driver's view: the video plays as fast as the simulated car drives ---------- */
-  const FILMED_KMH = 90; // the clip was shot at about 90 km/h (lane dashes pass every ~0.48 s)
-  const road = $("road"), vid = $("roadVid");
+  // Like racing games, perceived speed is exaggerated: 60 km/h = 1x, 120 = 2.2x, 180 = 3.5x, 250+ = 5x.
+  const playRate = (kmh) => Math.min(5.2, Math.pow(kmh / 60, 1.15));
+  const road = $("road"), vid = $("roadVid"), sc = $("roadStreaks"), sx2 = sc.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const streaks = Array.from({ length: 46 }, () => newStreak(Math.random()));
+  function newStreak(d = 0) { return { a: Math.random() * Math.PI * 2, d, s: 0.6 + Math.random() * 0.8 }; }
   let pitch = 0;
   function drawRoad(dt) {
     if (!vid.src) { vid.src = "assets/drive-pov.mp4"; vid.preload = "auto"; }
-    const kmh = S.v * 3.6, rate = kmh / FILMED_KMH;
+    const kmh = S.v * 3.6, rate = playRate(kmh), k = Math.min(1, kmh / 220);
     if (rate < 0.07 || !inView) { if (!vid.paused) vid.pause(); }
     else {
-      const r = Math.min(4, Math.max(0.0625, rate));
+      const r = Math.max(0.0625, rate);
       if (Math.abs(vid.playbackRate - r) / r > 0.02) vid.playbackRate = r;
       if (vid.paused) vid.play().catch(() => {});
     }
     // the car's body: squats back on throttle, dives on the brake, shakes more the faster it goes
-    const want = S.brk && S.v > 0.5 ? 7 : S.thr && S.gear ? -4 * (S.gear <= 2 ? 1 : 0.5) : 0;
+    const want = S.brk && S.v > 0.5 ? 9 : S.thr && S.gear ? -5 * (S.gear <= 2 ? 1 : 0.6) : 0;
     pitch += (want - pitch) * Math.min(1, dt * 6);
-    const amp = still ? 0 : Math.min(1, kmh / 200) * 2.2 + (S.rpm >= LIMIT - 400 ? 1.2 : 0);
-    const sx = (Math.random() - 0.5) * amp, sy = (Math.random() - 0.5) * amp;
-    vid.style.transform = `translate(${sx}px, ${sy + (still ? 0 : pitch)}px) scale(${1.06 + Math.min(1, kmh / 220) * 0.08})`;
-    road.style.setProperty("--fx", Math.min(1, kmh / 220).toFixed(3));
+    const amp = still ? 0 : k * 3.2 + (S.rpm >= LIMIT - 400 ? 1.5 : 0);
+    const jx = (Math.random() - 0.5) * amp, jy = (Math.random() - 0.5) * amp;
+    vid.style.transform = `translate(${jx}px, ${jy + (still ? 0 : pitch)}px) scale(${1.06 + k * 0.14})`;
+    road.style.setProperty("--fx", k.toFixed(3));
+    // revving in neutral goes nowhere: tell the driver to pick a gear
+    road.classList.toggle("neutral-rev", S.gear === 0 && S.thr > 0 && kmh < 2);
     $("roadSpd").textContent = Math.round(kmh);
     $("roadGear").textContent = S.gear || "N";
+    // wind streaks rushing past the windscreen edges above ~50 km/h
+    const w = sc.width = sc.offsetWidth, h = sc.height = sc.offsetHeight;
+    const power = still ? 0 : Math.max(0, (kmh - 50) / 170);
+    if (!power) return;
+    const cx = w / 2, cy = h * 0.62, R = Math.hypot(w, h) * 0.65;
+    for (const st of streaks) {
+      st.d += dt * (0.25 + power * 2.2) * st.s * (0.3 + st.d);
+      if (st.d > 1) Object.assign(st, newStreak());
+      const r1 = R * (0.35 + st.d * 0.65), r2 = r1 + R * (0.03 + power * 0.18) * st.d;
+      const c = Math.cos(st.a), sn = Math.sin(st.a) * 0.6;
+      sx2.strokeStyle = `rgba(255,255,255,${Math.min(0.75, power * 0.95) * st.d})`;
+      sx2.lineWidth = 1 + st.d * 2;
+      sx2.beginPath(); sx2.moveTo(cx + c * r1, cy + sn * r1); sx2.lineTo(cx + c * r2, cy + sn * r2); sx2.stroke();
+    }
   }
 
   let last = performance.now();

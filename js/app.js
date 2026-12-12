@@ -97,9 +97,18 @@
     const q = new URLSearchParams(location.search); // ?v=ID&t=sec to try other clips
     const id = q.get("v") || HERO_VIDEO.id, start = +(q.get("t") ?? HERO_VIDEO.start);
     const src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}` +
-      `&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0&start=${start}`;
+      `&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0&start=${start}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     box.innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media" tabindex="-1" title="Garage Defend background video"></iframe>`;
-    $("iframe", box).addEventListener("load", () => setTimeout(() => box.classList.add("ready"), 1800));
+    const fr = $("iframe", box);
+    fr.addEventListener("load", () => {
+      fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "hero" }), "*");
+      setTimeout(() => box.classList.add("ready"), 1800);
+    });
+  }
+  // YouTube allows 0.25x–2x; used by ENGINE START to make the hero footage surge
+  function heroRate(r) {
+    const fr = $("#heroVideo iframe");
+    fr?.contentWindow.postMessage(JSON.stringify({ event: "command", func: "setPlaybackRate", args: [r] }), "*");
   }
 
   /* ---------- speed streaks + scroll-driven HUD ---------- */
@@ -207,13 +216,56 @@
         </dl>
         <p class="car-desc">${c.description}</p>
         ${c.mods.length ? `<div class="mods">${c.mods.map((m) => `<span>${m}</span>`).join("")}</div>` : ""}
+        ${insights(c)}
         <div class="car-actions">
           <a class="btn btn-wa" target="_blank" rel="noopener" href="${waLink(c)}">Ask on WhatsApp</a>
           <button class="btn btn-ghost" data-check="${c.id}">Import check & cost</button>
         </div>
       </div>`;
-    $("#car").showModal();
+    if (!$("#car").open) $("#car").showModal();
+    $("#car").scrollTop = 0; $("#carBody").scrollTop = 0;
     gallery.start(c.images.length);
+  }
+
+  /* ---------- insights: how this car compares with the rest of the stock ---------- */
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const ordinal = (n) => (n === 1 ? "" : n === 2 ? "2nd " : n === 3 ? "3rd " : n + "th ");
+  function insights(c) {
+    const fam = family(c), same = CARS.filter((x) => family(x) === fam);
+    const famName = fam === "Other" ? "cars like it" : fam + (same.length > 1 ? "s" : "");
+    const rows = [];
+    // price against the same model in stock
+    const priced = same.filter((x) => x.price_usd != null && x.id !== c.id);
+    if (c.price_usd != null && priced.length) {
+      const avg = priced.reduce((a, x) => a + x.price_usd, 0) / priced.length;
+      const diff = (c.price_usd - avg) / avg * 100;
+      rows.push(["Price", Math.abs(diff) < 3 ? `Right on the average of the other ${famName} in stock`
+        : `${Math.abs(diff).toFixed(0)}% ${diff < 0 ? "below" : "above"} the average of the ${priced.length} other priced ${famName} (${money(avg)})`, diff < -3 ? "good" : ""]);
+    }
+    // mileage rank and yearly use
+    if (c.mileage_km && same.length > 1) {
+      const rank = same.filter((x) => +x.mileage_km < +c.mileage_km).length + 1;
+      rows.push(["Mileage", `${ordinal(rank)}lowest mileage of the ${same.length} ${famName} in stock`, rank === 1 ? "good" : ""]);
+    }
+    const age = 2026 - yearOf(c);
+    if (c.mileage_km && age > 0) rows.push(["Use", `About ${km(Math.round(c.mileage_km / age / 100) * 100)} a year over ${age} years`]);
+    // US 25-year rule
+    const b = buildDate(c.year);
+    if (b) {
+      const legal = new Date(b.y + 25, (b.m || 12) - 1, 1), now = new Date();
+      rows.push(["USA", legal <= now ? "Already 25+ years old: can be imported to the US"
+        : `Turns 25 ${b.m ? `in ${MONTHS[b.m - 1]} ${b.y + 25}` : `during ${b.y + 25}`}: US import possible from then`, legal <= now ? "good" : "wait"]);
+    }
+    // similar cars: same model first, then closest price/year
+    const score = (x) => (family(x) === fam ? 0 : 1e6) + Math.abs((x.price_usd ?? c.price_usd ?? 0) - (c.price_usd ?? 0)) / 100 + Math.abs(yearOf(x) - yearOf(c)) * 50;
+    const sim = CARS.filter((x) => x.id !== c.id).sort((a, z) => score(a) - score(z)).slice(0, 3);
+    return `<div class="insights">
+      <p class="ins-title">Insights <small>compared with ${CARS.length} cars in stock</small></p>
+      <ul>${rows.map(([k, v, cls]) => `<li class="${cls || ""}"><b>${k}</b><span>${v}</span></li>`).join("")}</ul>
+      <p class="ins-title">Similar cars</p>
+      <div class="sim-cars">${sim.map((x) => `<button class="sim-car" data-open="${x.id}">
+        <img src="${x.images[0]}" alt="" loading="lazy"><span><b>${yearOf(x)} ${x.title.replace(/^Nissan /, "")}</b><em>${money(x.price_usd) || "Price on request"} · ${km(x.mileage_km)}</em></span></button>`).join("")}</div>
+    </div>`;
   }
 
   /* ---------- import checker + landed cost ---------- */
@@ -355,9 +407,19 @@
       out.gain.exponentialRampToValueAtTime(0.001, t0 + 2.4);
       o.start(t0); lfo.start(t0); o.stop(t0 + 2.5); lfo.stop(t0 + 2.5);
     } catch (e) { /* silent fallback */ }
-    setTimeout(() => { btn.classList.remove("cranking"); btn.classList.add("running"); document.body.classList.add("ignite"); window.gdKick && window.gdKick(); }, 700);
-    setTimeout(() => { $("#inventory").scrollIntoView({ behavior: "smooth" }); }, 1250);
-    setTimeout(() => { document.body.classList.remove("ignite"); igniting = false; }, 2200);
+    // 0–0.7 s: starter cranks, the hero footage slows and shudders
+    document.body.classList.add("cranking"); heroRate(0.5);
+    // 0.7 s: engine catches, the footage surges to 2x with a zoom punch and speed streaks
+    setTimeout(() => {
+      btn.classList.remove("cranking"); btn.classList.add("running");
+      document.body.classList.remove("cranking"); document.body.classList.add("ignite", "surge");
+      heroRate(2);
+      const kick = setInterval(() => window.gdKick && window.gdKick(), 120);
+      setTimeout(() => clearInterval(kick), 1300);
+    }, 700);
+    setTimeout(() => { document.body.classList.remove("surge"); }, 2100);
+    setTimeout(() => { $("#inventory").scrollIntoView({ behavior: "smooth" }); }, 2000);
+    setTimeout(() => { document.body.classList.remove("ignite"); heroRate(1); igniting = false; }, 3200);
   }
 
   /* ---------- events ---------- */
@@ -365,6 +427,8 @@
     const t = e.target;
     const chip = t.closest(".chip");
     if (chip) { activeFam = chip.dataset.fam; renderChips(); renderGrid(); return; }
+    const simCar = t.closest("[data-open]");
+    if (simCar) return openCar(simCar.dataset.open);
     const card = t.closest(".card");
     if (card) return openCar(card.dataset.id);
     if (t.closest("[data-close]") || t === $("#car")) return $("#car").close();
