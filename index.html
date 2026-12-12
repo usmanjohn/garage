@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garage Defend — JDM GT-R Export from Japan (concept)</title>
+<meta name="description" content="Concept redesign: Nissan Skyline GT-R and JDM sports cars exported worldwide from Aichi, Japan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/features.css">
+</head>
+<body class="is-loading">
+
+<!-- ===== Ignition intro ===== -->
+<div id="intro" aria-hidden="true">
+  <div class="tach">
+    <svg viewBox="0 0 200 200" class="tach-dial">
+      <circle cx="100" cy="100" r="92" class="tach-ring"/>
+      <g id="tachTicks"></g>
+      <path d="M 165 135 A 75 75 0 0 0 172 92" class="tach-red"/>
+      <line id="needle" x1="100" y1="100" x2="100" y2="34" class="tach-needle"/>
+      <circle cx="100" cy="100" r="7" class="tach-hub"/>
+    </svg>
+    <div class="tach-readout"><span id="gear">N</span><small>GEAR</small></div>
+    <div class="tach-rpm"><span id="rpm">0</span> rpm</div>
+  </div>
+  <button id="skipIntro" class="intro-skip">Skip ›</button>
+</div>
+
+<!-- ===== Header ===== -->
+<header class="nav" id="nav">
+  <a href="#top" class="nav-logo"><img src="assets/brand/logo.png" alt="Garage Defend"></a>
+  <nav class="nav-links">
+    <a href="#inventory">Inventory</a>
+    <a href="#anatomy">Anatomy</a>
+    <a href="#drive">Drive it</a>
+    <a href="#import">Import check</a>
+    <a href="guide.html">Export handbook</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="nav-tools">
+    <div class="seg" role="group" aria-label="Currency">
+      <button data-cur="USD" class="on">USD</button><button data-cur="JPY">JPY</button>
+    </div>
+    <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/818046779900">WhatsApp</a>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="top">
+  <div class="hero-media">
+    <img class="hero-fallback" src="assets/cars/3903-0.jpg" alt="">
+    <div class="hero-video" id="heroVideo"></div>
+    <canvas id="speed"></canvas>
+    <div class="hero-shade"></div>
+  </div>
+  <div class="hero-content">
+    <p class="eyebrow"><span class="dot"></span> RB26 specialty shop · Aichi, Japan</p>
+    <h1>Japan's legends,<br><em>delivered</em> to your door.</h1>
+    <p class="lede">Hand-picked Nissan Skyline GT-Rs and JDM icons, inspected in our own workshop and exported worldwide by Garage Defend.</p>
+    <div class="hero-cta">
+      <button class="start-btn" id="startBtn" aria-label="Engine start: see cars in stock">
+        <span class="sb-ring"></span>
+        <span class="sb-face"><small>ENGINE</small><b>START</b><small>STOP</small></span>
+      </button>
+      <div class="start-side">
+        <span class="start-hint">Press to see <b>cars in stock</b></span>
+        <a href="#import" class="btn btn-ghost">Can I import one?</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div><b id="statStock">–</b><span>cars in stock</span></div>
+      <div><b>R32 · R33 · R34</b><span>GT-R specialists</span></div>
+      <div><b>Worldwide</b><span>export & custom search</span></div>
+    </div>
+  </div>
+  <div class="hud" aria-hidden="true">
+    <div class="hud-speed"><span id="hudKmh">0</span><small>km/h</small></div>
+    <div class="hud-bar"><i id="hudBar"></i></div>
+  </div>
+  <a href="#inventory" class="scroll-cue" aria-label="Scroll"><span></span></a>
+</section>
+
+<!-- ===== Marquee ===== -->
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  <span>SKYLINE GT-R R34</span><span>V-SPEC II NÜR</span><span>BAYSIDE BLUE</span><span>R33 V-SPEC</span><span>BNR32</span><span>SILVIA S15 SPEC R</span><span>NISMO</span><span>RB26DETT</span>
+  <span>SKYLINE GT-R R34</span><span>V-SPEC II NÜR</span><span>BAYSIDE BLUE</span><span>R33 V-SPEC</span><span>BNR32</span><span>SILVIA S15 SPEC R</span><span>NISMO</span><span>RB26DETT</span>
+</div></div>
+
+<!-- ===== Inventory ===== -->
+<section class="section" id="inventory">
+  <div class="section-head">
+    <div>
+      <p class="kicker">01 — Inventory</p>
+      <h2>In stock now</h2>
+    </div>
+    <div class="filters">
+      <div class="chips" id="chips"></div>
+      <select id="sort" aria-label="Sort">
+        <option value="new">Newest arrivals</option>
+        <option value="priceDesc">Price: high → low</option>
+        <option value="priceAsc">Price: low → high</option>
+        <option value="km">Lowest mileage</option>
+        <option value="year">Oldest first</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="search-banner">
+    <div>
+      <h3>Not seeing your dream spec?</h3>
+      <p>We search Japanese auctions and private sellers for you, by chassis, colour and spec.</p>
+    </div>
+    <a href="#contact" class="btn btn-red">Request a custom search</a>
+  </div>
+</section>
+
+<!-- ===== Anatomy (js/anatomy.js) ===== -->
+<section class="anatomy" id="anatomy"></section>
+
+<!-- ===== Engine simulator (js/engine.js) ===== -->
+<section class="section section-dark drive" id="drive"></section>
+
+<!-- ===== Import checker + cost ===== -->
+<section class="section" id="import">
+  <div class="section-head">
+    <div>
+      <p class="kicker">04 — Import check</p>
+      <h2>Can I bring it home?</h2>
+    </div>
+    <p class="section-note">Pick a car and your country. We'll show whether it can be imported yet and a rough total cost.</p>
+  </div>
+  <div class="checker">
+    <div class="checker-form">
+      <label>Car
+        <select id="ckCar"></select>
+      </label>
+      <label>Or enter a build date
+        <input type="month" id="ckDate">
+      </label>
+      <label>Destination
+        <select id="ckCountry">
+          <option value="US">United States</option>
+          <option value="CA">Canada</option>
+          <option value="AU">Australia</option>
+          <option value="UK">United Kingdom</option>
+          <option value="DE">Germany (EU)</option>
+          <option value="OT">Other country</option>
+        </select>
+      </label>
+    </div>
+    <div class="checker-result" id="ckResult"></div>
+    <div class="cost" id="cost"></div>
+  </div>
+  <p class="fine">Rates as of December 2026, simplified. Garage Defend and your customs broker confirm the exact rules for every order. The <a href="guide.html#countries">export handbook</a> explains each country.</p>
+</section>
+
+<!-- ===== Process ===== -->
+<section class="section section-dark" id="process">
+  <div class="section-head">
+    <div>
+      <p class="kicker">05 — How it works</p>
+      <h2>From Japan to your garage</h2>
+    </div>
+    <a class="btn btn-ghost" href="guide.html">Full export handbook: Incoterms, taxes, who does what ›</a>
+  </div>
+  <ol class="steps">
+    <li><b>Choose</b><span>Pick from stock or send us your dream spec for a custom search.</span></li>
+    <li><b>Inspect</b><span>Walk-around video, photos and an honest condition report from our RB26 workshop.</span></li>
+    <li><b>Secure</b><span>Sign the order sheet and pay by bank transfer. The car is reserved for you.</span></li>
+    <li><b>Export paperwork</b><span>Deregistration, export certificate and translated documents handled in Japan.</span></li>
+    <li><b>Ship</b><span>RoRo or container from a Japanese port, with tracking updates along the way.</span></li>
+    <li><b>Arrive</b><span>Clear customs with your broker and register the car. Welcome home.</span></li>
+  </ol>
+</section>
+
+<!-- ===== Videos ===== -->
+<section class="section" id="videos">
+  <div class="section-head">
+    <div>
+      <p class="kicker">06 — On camera</p>
+      <h2>See them move</h2>
+    </div>
+    <a class="link" target="_blank" rel="noopener" href="https://www.youtube.com/@Garagedefend">YouTube channel ›</a>
+  </div>
+  <div class="videos" id="videoGrid"></div>
+</section>
+
+<!-- ===== Contact ===== -->
+<section class="section contact" id="contact">
+  <div class="contact-card">
+    <p class="kicker">07 — Contact</p>
+    <h2>Talk to a GT-R person,<br>not a call centre.</h2>
+    <div class="contact-actions">
+      <a class="btn btn-wa big" target="_blank" rel="noopener" href="https://wa.me/818046779900?text=Hi%20Garage%20Defend%2C%20I%27m%20interested%20in%20a%20car.">WhatsApp +81 80-4677-9900</a>
+      <a class="btn btn-ghost big" href="mailto:defendgarage@gmail.com">defendgarage@gmail.com</a>
+    </div>
+    <dl class="contact-list">
+      <div><dt>Phone</dt><dd><a href="tel:+81529828200">+81 52-982-8200</a></dd></div>
+      <div><dt>Address</dt><dd>Haruhi Toride 11, Kiyosu-shi, Aichi 452-0962, Japan</dd></div>
+      <div><dt>Follow</dt><dd>
+        <a target="_blank" rel="noopener" href="https://www.instagram.com/doston_jdm/">Instagram</a> ·
+        <a target="_blank" rel="noopener" href="https://www.facebook.com/GarageDefendJDM/">Facebook</a> ·
+        <a target="_blank" rel="noopener" href="https://www.youtube.com/@Garagedefend">YouTube</a>
+      </dd></div>
+    </dl>
+  </div>
+  <div class="contact-photo"><img src="assets/brand/benner1.jpg" alt="Garage Defend workshop in Kiyosu, Aichi" loading="lazy"></div>
+</section>
+
+<footer class="foot">
+  <img src="assets/brand/logo.png" alt="" class="foot-logo">
+  <p>Garage Defend / JDM GLOBAL Co., Ltd · Kiyosu, Aichi, Japan</p>
+  <p class="foot-demo">Concept redesign demo · built by Usman</p>
+</footer>
+
+<!-- ===== Car detail ===== -->
+<dialog id="car" class="car-modal">
+  <button class="modal-x" data-close aria-label="Close">×</button>
+  <div class="car-body" id="carBody"></div>
+</dialog>
+
+<script src="js/cars.js"></script>
+<script src="js/app.js"></script>
+<script src="js/car-svg.js"></script>
+<script src="js/anatomy.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/cockpit.js"></script>
+<script src="js/cinema.js"></script>
+</body>
+</html>

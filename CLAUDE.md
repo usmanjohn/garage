@@ -1,0 +1,22 @@
+# garage — Garage Defend redesign demo
+
+Concept redesign of https://garage-defend.com (Uzbek friend's JDM/GT-R export shop in Kiyosu, Aichi).
+The owner knows and agreed. It's a pitch/portfolio piece for the user's job hunt in Japan.
+
+- Stack: plain HTML/CSS/JS, no build. `index.html`, `css/style.css`, `js/app.js`, data in `js/cars.js`.
+- Data: `python3 -I scripts/scrape.py` (pulls latest 14 cars + photos via curl), then resize photos
+  (`sips -Z 1400 -s format jpeg -s formatOptions 65`), then `python3 -I scripts/build_data.py`.
+- Run: `python3 -m http.server 8642` → http://localhost:8642 (the YouTube hero video needs http, not file://).
+- Hero video = their own YouTube clip (Jm9UJwS3eJM @60s, in-car drive). Try others with `?v=ID&t=sec`.
+- Import rules/costs in `RULES` (app.js) are simplified demo estimates — say so to the client.
+- Not hosted yet. Plan: GitHub Pages like cattalk (repo must be public on a free account).
+- If they buy in: real version in Django (user's Powerty stack) with an admin panel for adding cars.
+
+## v2 features (2026-12-12)
+- `js/car-svg.js` hand-drawn blueprint R34 with `.org[data-org]` organ groups; `js/anatomy.js` = sticky scroll story (10 organs, paint picker).
+- `js/engine.js` = RB26 simulator: real Getrag ratios + final 3.545, torque curve, boost lag, 180 km/h JDM limiter,
+  firing order 1-5-3-6-2-4, Web Audio synthesized sound (no files), ECG "engine pulse" (idle ≈ 67 bpm at 1/40 speed). Best 0–100 in localStorage.
+- `js/cockpit.js` = bottom dashboard nav (signals = prev/next section, gear = section menu, headlights = night mode, hazards = contact).
+- `guide.html` + `js/guide.js` + `css/guide.css` = export handbook (Incoterms map, who-does-what, Japan law, 5 countries, docs, glossary).
+- Tariff facts checked Dec 2026 (secondary sources): US 25+ yr Japanese cars 12.5% (2.5% MFN + Sec 301 from 2026-07-24), <25 yr 15% (Sec 232);
+  USTR proposal 2026-11-25 pending. UK 0% with origin statement (CEPA) else 10%. AU LCT threshold A$80,809 (2026–27). Re-check before showing clients.

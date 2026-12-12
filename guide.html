@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Export Handbook — Garage Defend (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/guide.css">
+</head>
+<body>
+<header class="nav solid">
+  <a href="index.html" class="nav-logo"><img src="assets/brand/logo.png" alt="Garage Defend"></a>
+  <nav class="nav-links">
+    <a href="#journey">Incoterms</a>
+    <a href="#who">Who does what</a>
+    <a href="#japan">Japan law</a>
+    <a href="#countries">Your country</a>
+    <a href="#docs">Documents</a>
+    <a href="#glossary">Glossary</a>
+  </nav>
+  <div class="nav-tools"><a class="btn btn-ghost" href="index.html">‹ Back to cars</a></div>
+</header>
+
+<section class="g-hero">
+  <p class="kicker">Export handbook · updated December 2026</p>
+  <h1>How a car legally leaves Japan<br>and <em>arrives at your door.</em></h1>
+  <p class="lede">Who pays for what, who carries the risk, which papers matter, and what your country charges. In plain words.</p>
+  <div class="g-route" aria-hidden="true">
+    <span>Kiyosu, Aichi</span><i></i><span>Nagoya port</span><i class="sea"></i><span>Your port</span><i></i><span>Your garage</span>
+  </div>
+</section>
+
+<!-- ============ 1. Incoterms ============ -->
+<section class="section" id="journey">
+  <div class="section-head">
+    <div><p class="kicker">01 — Incoterms® 2020</p><h2>Who pays, who's at risk</h2></div>
+    <p class="section-note">Incoterms are the international rules that say where the seller's job ends and the buyer's begins. Tap a term and follow the car.</p>
+  </div>
+  <div class="terms" id="terms"></div>
+  <div class="journey" id="journeyMap"></div>
+  <div class="term-explain" id="termExplain"></div>
+  <div class="legend"><span class="lg seller">Seller pays (Garage Defend)</span><span class="lg buyer">Buyer pays (you)</span><span class="lg risk">Risk passes to buyer</span></div>
+</section>
+
+<!-- ============ 2. Who does what ============ -->
+<section class="section section-dark" id="who">
+  <div class="section-head">
+    <div><p class="kicker">02 — Responsibilities</p><h2>Who does what, and when</h2></div>
+    <p class="section-note">The typical path of one car, step by step. Times are typical, not guaranteed.</p>
+  </div>
+  <div class="actors" id="actors"></div>
+  <ol class="timeline" id="timeline"></ol>
+</section>
+
+<!-- ============ 3. Japan law ============ -->
+<section class="section" id="japan">
+  <div class="section-head">
+    <div><p class="kicker">03 — The Japan side</p><h2>What Japanese law requires</h2></div>
+    <p class="section-note">Handled by Garage Defend before the car sails. Good to know, so you understand your paperwork.</p>
+  </div>
+  <div class="law-grid">
+    <article><h3>Export deregistration</h3><p class="jp">輸出抹消仮登録 · Road Transport Vehicle Act</p>
+      <p>The car is removed from the Japanese register at the Land Transport Bureau. You receive the <b>Export Certificate</b> (輸出抹消仮登録証明書). Abroad it works as the car's title and proof of first registration date, so keep the original safe.</p></article>
+    <article><h3>Customs export declaration</h3><p class="jp">輸出申告 · Customs Act</p>
+      <p>A licensed customs broker (通関業者) files the declaration electronically through NACCS. Customs issues an <b>Export Permit</b> before the car can be loaded. Japan charges no export duty.</p></article>
+    <article><h3>No Japanese consumption tax</h3><p class="jp">輸出免税 · Consumption Tax Act</p>
+      <p>Exports are zero-rated, so overseas buyers don't pay Japan's 10% consumption tax. You pay your own country's import taxes instead.</p></article>
+    <article><h3>Recycling deposit</h3><p class="jp">リサイクル預託金 · Automobile Recycling Act</p>
+      <p>Every car in Japan carries a prepaid recycling fee. When it is exported, the deposit can be refunded, because the car will never be scrapped in Japan.</p></article>
+    <article><h3>Export controls</h3><p class="jp">外為法 · Foreign Exchange and Foreign Trade Act</p>
+      <p>Some destinations are restricted. Since August 2023, Japan has banned exporting cars over 1,900 cc, hybrids and EVs to Russia. Exporters must check the destination and end user.</p></article>
+    <article><h3>Bill of Lading</h3><p class="jp">船荷証券 · B/L</p>
+      <p>The shipping line issues it when the car is loaded. It is the receipt and the "key" to collect the car at your port. It is released by courier, or electronically as a "telex release", after full payment.</p></article>
+  </div>
+</section>
+
+<!-- ============ 4. Countries ============ -->
+<section class="section section-dark" id="countries">
+  <div class="section-head">
+    <div><p class="kicker">04 — Your country</p><h2>Rules & taxes at the other end</h2></div>
+    <p class="section-note">Import duty, tax and age rules for the five most common destinations. Your customs broker confirms the final numbers.</p>
+  </div>
+  <div class="ctabs" id="ctabs"></div>
+  <div class="cpanel" id="cpanel"></div>
+</section>
+
+<!-- ============ 5. Documents ============ -->
+<section class="section" id="docs">
+  <div class="section-head">
+    <div><p class="kicker">05 — Paperwork</p><h2>The documents you'll receive</h2></div>
+  </div>
+  <div class="docs">
+    <div><b>Export Certificate + English translation</b><span>Proof of ownership and manufacture/first registration date. Required by almost every import authority.</span></div>
+    <div><b>Bill of Lading (or telex release)</b><span>Lets you or your broker collect the car from the shipping line.</span></div>
+    <div><b>Commercial invoice</b><span>The price you paid. Customs calculates duty from it, so it must be truthful.</span></div>
+    <div><b>Sales contract / order sheet</b><span>What was agreed: car, price, Incoterm, payment terms.</span></div>
+    <div><b>Marine insurance certificate</b><span>Included when you buy CIF; otherwise arrange your own.</span></div>
+    <div><b>Inspection reports</b><span>Auction sheet, workshop condition report, and any pre-shipment inspection your country requires.</span></div>
+  </div>
+  <div class="pay">
+    <h3>Payment & ownership</h3>
+    <p>Payment is by international bank transfer (T/T) to the company account. The car is reserved once the deposit arrives. Original documents are released after full payment, and ownership passes with them. Never pay a private account that "looks like" the company. Confirm bank details by phone or WhatsApp.</p>
+  </div>
+</section>
+
+<!-- ============ 6. Glossary ============ -->
+<section class="section section-dark" id="glossary">
+  <div class="section-head"><div><p class="kicker">06 — Glossary</p><h2>Words you'll hear</h2></div></div>
+  <dl class="gloss">
+    <div><dt>RoRo</dt><dd>Roll-on/roll-off ship: the car is driven on like a ferry. Usually the cheapest option.</dd></div>
+    <div><dt>Container</dt><dd>The car is strapped inside a 20/40 ft box. More protection; can share with other cars or parts.</dd></div>
+    <div><dt>FOB / CIF / C&amp;F</dt><dd>The most common Japanese export quotes. See the Incoterms map above. C&amp;F is the trade name for CFR.</dd></div>
+    <div><dt>Customs broker</dt><dd>A licensed agent who files customs declarations for you, at both ends.</dd></div>
+    <div><dt>HS code 8703</dt><dd>The tariff heading for passenger cars, used worldwide to set duty.</dd></div>
+    <div><dt>25-year rule</dt><dd>US exemption from safety (FMVSS) rules for cars 25+ years old, counted to the month of manufacture.</dd></div>
+    <div><dt>ISF (10+2)</dt><dd>US advance data filing for ocean cargo, typically needed for containerised shipments.</dd></div>
+    <div><dt>Telex release</dt><dd>The B/L is "surrendered" electronically, so no paper original has to travel.</dd></div>
+    <div><dt>Auction sheet</dt><dd>The inspection report from a Japanese auction: grade, mileage, damage map.</dd></div>
+    <div><dt>RHD</dt><dd>Right-hand drive. Legal in the US, UK, Australia, Canada and Germany; banned in some countries.</dd></div>
+  </dl>
+  <p class="fine">General information as of December 2026, simplified, and not legal or tax advice. Tariffs change often, especially in the US. Official sources:
+    <a target="_blank" rel="noopener" href="https://www.nhtsa.gov/importing-vehicle">NHTSA</a> ·
+    <a target="_blank" rel="noopener" href="https://www.cbp.gov/trade/basic-import-export/importing-car">US CBP</a> ·
+    <a target="_blank" rel="noopener" href="https://tc.canada.ca/en/road-transportation/importing-vehicle">Transport Canada</a> ·
+    <a target="_blank" rel="noopener" href="https://www.abf.gov.au/">Australian Border Force</a> ·
+    <a target="_blank" rel="noopener" href="https://www.gov.uk/importing-vehicles-into-the-uk">GOV.UK</a> ·
+    <a target="_blank" rel="noopener" href="https://www.customs.go.jp/english/">Japan Customs</a></p>
+</section>
+
+<footer class="foot">
+  <img src="assets/brand/logo.png" alt="" class="foot-logo">
+  <p>Garage Defend / JDM GLOBAL Co., Ltd · Kiyosu, Aichi, Japan</p>
+  <p class="foot-demo">Concept redesign demo · built by Usman</p>
+</footer>
+<script src="js/guide.js"></script>
+</body>
+</html>
