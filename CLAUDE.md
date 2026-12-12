@@ -9,7 +9,8 @@ The owner knows and agreed. It's a pitch/portfolio piece for the user's job hunt
 - Run: `python3 -m http.server 8642` → http://localhost:8642 (the YouTube hero video needs http, not file://).
 - Hero video = their own YouTube clip (Jm9UJwS3eJM @60s, in-car drive). Try others with `?v=ID&t=sec`.
 - Import rules/costs in `RULES` (app.js) are simplified demo estimates — say so to the client.
-- Not hosted yet. Plan: GitHub Pages like cattalk (repo must be public on a free account).
+- GitHub: usmanjohn/garage (PRIVATE). GitHub Pages needs it public on a free account; ask the user before switching.
+- v3 (2026-12-12): ENGINE START hero button (js/app.js ignite), ignition-key cards, self-playing popup gallery, js/cinema.js full-screen film mode.
 - If they buy in: real version in Django (user's Powerty stack) with an admin panel for adding cars.
 
 ## v2 features (2026-12-12)
