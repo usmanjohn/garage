@@ -170,7 +170,7 @@
   opt.sound.addEventListener("change", () => { if (opt.sound.checked) audioInit(); });
 
   let inView = false;
-  const checkView = () => { const r = root.getBoundingClientRect(); inView = r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4; };
+  const checkView = () => { const r = root.getBoundingClientRect(); inView = r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4; document.body.classList.toggle("in-drive", inView); };
   addEventListener("scroll", checkView, { passive: true }); addEventListener("resize", checkView); checkView();
   addEventListener("keydown", (e) => {
     if (!inView || e.target.matches?.("input, select, textarea")) return;

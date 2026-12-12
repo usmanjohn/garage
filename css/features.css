@@ -284,3 +284,52 @@ body.cinema-on .cockpit { display: none; }
 .cn-ui button:hover { background: var(--red); }
 @media (max-width: 560px) { .start-btn { width: 96px; height: 96px; } .cn-progress { top: 60px; } }
 .cinema.ended .cn-credit { opacity: 0; }
+
+/* ================= Simulator: phone layout, everything on one screen ================= */
+.sim > div, .ecg, .ecg canvas { min-width: 0; } /* stop the canvas from pushing the page wider */
+@media (max-width: 760px) {
+  .drive { padding: 64px 10px 12px; }
+  .drive .section-head { margin-bottom: 8px; gap: 0; }
+  .drive .section-head h2 { font-size: 1.5rem; }
+  .drive .kicker { margin-bottom: 2px; }
+  .drive .section-note { display: none; }
+  .sim { gap: 8px; }
+  .sim > div { padding: 8px 10px; border-radius: 12px; }
+  .sim-label { font-size: .58rem; letter-spacing: .1em; }
+  .eng-svg { max-height: 23svh; margin: 0 auto; }
+  .ecg { padding: 4px 8px; gap: 8px; }
+  .ecg canvas { height: 30px; }
+  .ecg-read { width: auto; white-space: nowrap; }
+  .ecg-read b { display: inline; font-size: 1.1rem; }
+  .ecg-read span { font-size: .55rem; margin-left: 4px; }
+  .ecg-read em { font-size: .6rem; }
+  .sim-dash { display: grid; grid-template-columns: 118px 1fr; grid-template-areas: "tach dig" "tach bars" "tach timers"; column-gap: 12px; row-gap: 4px; align-items: center; }
+  #tach { grid-area: tach; width: 118px; }
+  .dash-digital { grid-area: dig; margin: 0; gap: 18px; }
+  .dash-digital b { font-size: 1.9rem; }
+  .dash-digital span { font-size: .55rem; }
+  .bars { grid-area: bars; margin: 0; gap: 4px; }
+  .bars label { font-size: .58rem; }
+  .bars i { height: 4px; margin-top: 2px; }
+  .timers { grid-area: timers; margin: 0; gap: 6px; }
+  .timers div { padding: 3px 8px; border-radius: 8px; }
+  .timers span { font-size: .52rem; }
+  .timers b { font-size: .9rem; }
+  .sim-msg { top: 6px; font-size: .75rem; padding: 5px 8px; }
+  .sim-controls { grid-template-columns: 92px 1fr; gap: 10px; align-items: center; justify-items: stretch; }
+  .shifter { max-width: 92px; }
+  .pedals { gap: 8px; }
+  .pedal { height: 84px; border-radius: 12px; }
+  .pedal span { font-size: .85rem; }
+  .pedal small { display: none; }
+  .toggles { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .72rem; }
+  .toggles .hint { display: none; }
+  body.in-drive .cockpit { transform: translate(-50%, 140%); }
+}
+
+/* ================= phone: nothing wider than the screen ================= */
+html, body { overflow-x: clip; }
+.checker > div, .checker select, .checker input { min-width: 0; max-width: 100%; }
+@media (max-width: 980px) { .checker { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .section-head .btn { white-space: normal; text-align: left; } }
+.pedal, .shifter, .start-btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
