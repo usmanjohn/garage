@@ -48,6 +48,7 @@
 .showroom.sr-static .sr-tools, .showroom.sr-static .sr-hint { display: none; }
 .showroom.sr-static .sr-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 8, 10, .7), transparent 40%, transparent 60%, rgba(8, 8, 10, .7)); }
 
+@media (max-width: 1100px) { .sr-rail { display: none; } .sr-card { width: min(320px, 36vw); } }
 @media (max-width: 760px) {
   .showroom { height: calc(var(--stops, 7) * 60vh + 100vh); }
   .sr-head { top: 70px; left: 18px; }

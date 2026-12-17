@@ -4,7 +4,8 @@
 const MODEL = "assets/3d/r34.glb";
 const CREDIT = { title: "Nissan Skyline R34 GT-R", author: "Lexyc16", url: "https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c" };
 // Tune per model: which way the nose points (radians around Y) and which materials are paint.
-const TUNE = { rotY: 0, paint: /paint|body|carpaint|car_paint|exterior/i };
+// Lexyc16 R34: paint = Material.001, headlight reflectors = Material.005, tail-lights = Material.009.
+const TUNE = { rotY: 0, paint: /^Material\.001$|paint|body|carpaint|exterior/i, front: /^Material\.005$|headl|projector/i, rear: /^Material\.009$|tail|brake/i };
 
 
 // Camera stops in car units: car is 4.6 long (1 unit = 1 m), nose toward +Z, wheels on y = 0.
@@ -12,10 +13,10 @@ const TUNE = { rotY: 0, paint: /paint|body|carpaint|car_paint|exterior/i };
 const STOPS = [
   { cam: [4.4, 1.5, 5.2], at: [0, 0.55, 0], k: "BNR34 · 1999–2002", h: "Skyline GT-R", t: "The last Skyline GT-R. Built for only four years, and now one of the most wanted cars in the world.", s: [["Body", "2-door coupé"], ["Built", "1999–2002"], ["Paint", "Bayside Blue"]] },
   { cam: [1.2, 0.85, 6.2], at: [0, 0.5, 1.2], k: "Front", h: "Built to breathe", t: "The wide lower mouth feeds a big front-mount intercooler. The lip and under-tray push the nose down at speed.", s: [["Engine", "RB26DETT"], ["Layout", "Front, straight-six"], ["Cooling", "Front-mount IC"]] },
-  { cam: [6.2, 0.95, 0.15], at: [0, 0.55, 0], k: "Profile", h: "Short and square", t: "Shorter than the R33 that came before it, with a stiffer body. Compact, heavy-shouldered, all business.", s: [["Length", "4,600 mm"], ["Wheelbase", "2,665 mm"], ["Weight", "≈ 1,560 kg"]] },
+  { cam: [8.6, 1.15, 0.2], at: [0, 0.6, 0], k: "Profile", h: "Short and square", t: "Shorter than the R33 that came before it, with a stiffer body. Compact, heavy-shouldered, all business.", s: [["Length", "4,600 mm"], ["Wheelbase", "2,665 mm"], ["Weight", "≈ 1,560 kg"]] },
   { cam: [3.7, 0.6, 3.4], at: [0.7, 0.4, 1.2], k: "Corners", h: "Grip at all four", t: "ATTESA E-TS Pro all-wheel drive sends torque where the grip is. Brembo calipers sit behind 18-inch wheels.", s: [["Drive", "ATTESA AWD"], ["Brakes", "Brembo"], ["Tyres", "245/40 R18"]] },
-  { cam: [-2.4, 1.25, -5.0], at: [0, 0.6, -1.2], k: "Rear", h: "Four round lights", t: "The four round tail-lights are the GT-R signature. The adjustable wing and V-Spec diffuser keep the rear planted.", s: [["Wing", "Adjustable"], ["Diffuser", "V-Spec"], ["Exhaust", "Single big-bore"]] },
-  { cam: [1.4, 8.6, 3.6], at: [0, 0.3, 0], k: "From above", h: "RB26 under the bonnet", t: "2.6-litre twin-turbo straight-six. Officially 280 PS, the Japanese gentlemen's agreement. Owners know it makes more.", s: [["Power", "280 PS (official)"], ["Torque", "392 Nm"], ["Turbos", "Twin"]] },
+  { cam: [-2.4, 1.25, -5.0], at: [0, 0.6, -1.2], k: "Rear", h: "Four round lights", t: "The four round tail-lights are the GT-R signature. The adjustable wing and V-Spec diffuser keep the rear planted.", s: [["Wing", "Adjustable"], ["Diffuser", "V-Spec"], ["Tail-lights", "4 × round"]] },
+  { cam: [2.6, 6.4, 6.2], at: [0, 0.7, 0.2], k: "From above", h: "RB26 under the bonnet", t: "2.6-litre twin-turbo straight-six. Officially 280 PS, the Japanese gentlemen's agreement. Owners know it makes more.", s: [["Power", "280 PS (official)"], ["Torque", "392 Nm"], ["Turbos", "Twin"]] },
   { cam: [5.0, 1.7, 4.6], at: [0, 0.5, 0], k: "Your turn", h: "Spin it yourself", t: "Drag to turn the car, pick a factory colour, switch the lights on. When you're ready, the real ones are in stock.", s: [], end: true },
 ];
 const PAINTS = [
@@ -178,7 +179,7 @@ async function start(progress, showCard) {
 
   // Lights: lamp materials glow (white front, red rear) and fake light pools on the floor
   // (textured additive planes: much cheaper than real spotlights and always visible).
-  const lampMats = [...tris.keys()].filter((m) => /light|lamp|headl|tail|projector/i.test(m.name) && m.emissive);
+  const lampMats = [...tris.keys()].filter((m) => (TUNE.front.test(m.name) || TUNE.rear.test(m.name)) && m.emissive);
   const pool = (w, l, z, col) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshBasicMaterial({ map: radial(THREE, [[0, col], [0.5, col.replace(/[\d.]+\)$/, "0.35)")], [1, "rgba(0,0,0,0)"]]), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     m.rotation.x = -Math.PI / 2; m.position.set(0, 0.012, z); m.renderOrder = 2;
@@ -192,8 +193,9 @@ async function start(progress, showCard) {
     lightsOn = !lightsOn;
     lightsBtn.setAttribute("aria-pressed", lightsOn);
     lampMats.forEach((m) => {
-      m.emissive.set(lightsOn ? (/tail|rear|brake/i.test(m.name) ? 0xff2010 : 0xfff1d6) : 0x000000);
-      m.emissiveIntensity = lightsOn ? 3 : 1;
+      if (!m.userData.e0) m.userData.e0 = [m.emissive.clone(), m.emissiveIntensity];
+      if (lightsOn) { m.emissive.set(TUNE.rear.test(m.name) ? 0xff2010 : 0xfff1d6); m.emissiveIntensity = 3; }
+      else { m.emissive.copy(m.userData.e0[0]); m.emissiveIntensity = m.userData.e0[1]; }
     });
     wake();
   });
@@ -223,9 +225,9 @@ async function start(progress, showCard) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Phones (portrait): widen the view so the whole car fits.
-    camera.fov = camera.aspect < 0.8 ? 52 : camera.aspect < 1.2 ? 42 : 32;
+    camera.fov = camera.aspect < 0.8 ? 52 : camera.aspect < 1.2 ? 44 : camera.aspect < 1.65 ? 39 : 32;
     // Wide screens: nudge the car left so the info card on the right never covers it.
-    if (camera.aspect > 1.2) camera.setViewOffset(w, h, w * 0.09, 0, w, h); else camera.clearViewOffset();
+    if (camera.aspect > 1.2) camera.setViewOffset(w, h, w * (camera.aspect < 1.65 ? 0.14 : 0.09), 0, w, h); else camera.clearViewOffset();
     // Phones: nudge the car up, above the card at the bottom.
     if (camera.aspect < 0.8) camera.setViewOffset(w, h, 0, h * 0.14, w, h);
     camera.updateProjectionMatrix();
