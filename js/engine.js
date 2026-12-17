@@ -20,7 +20,7 @@
 
   root.innerHTML = `
   <div class="section-head">
-    <div><p class="kicker">03 — Drive it</p><h2>Push the RB26</h2></div>
+    <div><p class="kicker">04 — Drive it</p><h2>Push the RB26</h2></div>
     <p class="section-note">A live model built on the real gear ratios and torque curve. Hold the throttle, shift through the gears, and watch the engine breathe. Sound on.</p>
   </div>
   <div class="sim">

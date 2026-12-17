@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=7">
 <link rel="stylesheet" href="css/features.css?v=7">
+<link rel="stylesheet" href="css/showroom.css?v=1">
 </head>
 <body class="is-loading">
 
@@ -117,6 +118,9 @@
   </div>
 </section>
 
+<!-- ===== 3D Showroom (js/showroom.js) ===== -->
+<section class="showroom" id="showroom" aria-label="3D showroom"></section>
+
 <!-- ===== Anatomy (js/anatomy.js) ===== -->
 <section class="anatomy" id="anatomy"></section>
 
@@ -127,7 +131,7 @@
 <section class="section" id="import">
   <div class="section-head">
     <div>
-      <p class="kicker">04 — Import check</p>
+      <p class="kicker">05 — Import check</p>
       <h2>Can I bring it home?</h2>
     </div>
     <p class="section-note">Pick a car and your country. We'll show whether it can be imported yet and a rough total cost.</p>
@@ -161,7 +165,7 @@
 <section class="section section-dark" id="process">
   <div class="section-head">
     <div>
-      <p class="kicker">05 — How it works</p>
+      <p class="kicker">06 — How it works</p>
       <h2>From Japan to your garage</h2>
     </div>
     <a class="btn btn-ghost" href="guide.html">Full export handbook: Incoterms, taxes, who does what ›</a>
@@ -180,7 +184,7 @@
 <section class="section" id="videos">
   <div class="section-head">
     <div>
-      <p class="kicker">06 — On camera</p>
+      <p class="kicker">07 — On camera</p>
       <h2>See them move</h2>
     </div>
     <a class="link" target="_blank" rel="noopener" href="https://www.youtube.com/@Garagedefend">YouTube channel ›</a>
@@ -191,7 +195,7 @@
 <!-- ===== Contact ===== -->
 <section class="section contact" id="contact">
   <div class="contact-card">
-    <p class="kicker">07 — Contact</p>
+    <p class="kicker">08 — Contact</p>
     <h2>Talk to a GT-R person,<br>not a call centre.</h2>
     <div class="contact-actions">
       <a class="btn btn-wa big" target="_blank" rel="noopener" href="https://wa.me/818046779900?text=Hi%20Garage%20Defend%2C%20I%27m%20interested%20in%20a%20car.">WhatsApp +81 80-4677-9900</a>
@@ -229,5 +233,7 @@
 <script src="js/engine.js?v=7"></script>
 <script src="js/cockpit.js?v=7"></script>
 <script src="js/cinema.js?v=7"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/showroom.js?v=1"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
   root.innerHTML = `
     <div class="ana-sticky">
       <div class="ana-head">
-        <p class="kicker">02 — Anatomy</p>
+        <p class="kicker">03 — Anatomy</p>
         <h2>The biology of a GT-R</h2>
       </div>
       <div class="ana-stage">
